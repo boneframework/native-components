@@ -1,6 +1,7 @@
-import { router } from 'expo-router';
+import { Href, router } from 'expo-router';
 import React, {useState} from 'react';
-import {Image, ImageBackground, Keyboard, StyleSheet, TouchableOpacity, View} from "react-native";
+import {Image, ImageBackground, ImageSourcePropType, Keyboard, StyleSheet, TouchableOpacity, View} from "react-native";
+import { ImageBackgroundProps } from "expo-image";
 import * as Yup from 'yup'
 
 import ActivityIndicator from "../components/ActivityIndicator";
@@ -15,13 +16,19 @@ const validationSchema = Yup.object().shape({
     email: Yup.string().required().email().label('Email'),
 });
 
-function RegisterScreen({postRegisterUrl, backgroundSource = null, logoSource = null}) {
+interface RegisterScreenProps {
+    postRegisterUrl: Href;
+    backgroundSource?: ImageBackgroundProps['source'] | null;
+    logoSource?: ImageSourcePropType | null;
+}
+
+function RegisterScreen({postRegisterUrl, backgroundSource = null, logoSource = null}: RegisterScreenProps) {
     const registerApi = useApi(usersApi.register);
     const [error, setError] = useState<string|null>();
     const onClose = () => router.back();
     const colors = useColors();
 
-    const handleSubmit = async userInfo => {
+    const handleSubmit = async (userInfo: {email: string}) => {
         Keyboard.dismiss();
         const result = await registerApi.request(userInfo);
 
@@ -39,9 +46,7 @@ function RegisterScreen({postRegisterUrl, backgroundSource = null, logoSource = 
         router.navigate(postRegisterUrl);
     };
 
-    if (!logoSource) {
-        logoSource = require('../assets/logo.png');
-    }
+    const logo = logoSource || require('../assets/logo.png');
 
     return (
         <>
@@ -51,14 +56,14 @@ function RegisterScreen({postRegisterUrl, backgroundSource = null, logoSource = 
                 <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
                     <Icon size={75} name={'chevron-left'} />
                 </TouchableOpacity>
-                <Image style={styles.logo} source={logoSource} />
+                <Image style={styles.logo} source={logo} />
 
                 <Form
                     initialValues={{ email: ''}}
                     onSubmit={handleSubmit}
                     validationSchema={validationSchema}
                 >
-                    <ErrorMessage error={error} visible={error} />
+                    <ErrorMessage error={error ?? undefined} visible={!!error} />
                     <FormField
                         name="email"
                         icon="email"

@@ -2,11 +2,19 @@ import React from 'react';
 import {Modal, StyleSheet, View} from "react-native";
 import * as Progress from 'react-native-progress';
 
-import Animation from "../components/Animation";
+import Animation, { AnimationProps } from "../components/Animation";
 import useColors from "../hooks/useColors";
 
-function UploadScreen({onDone, progress = 0, visible = false, animationSource = '../../../../assets/animations/done.json'}) {
+interface UploadScreenProps {
+    onDone?: () => void;
+    progress?: number;
+    visible?: boolean;
+    animationSource?: AnimationProps['source'];
+}
+
+function UploadScreen({onDone, progress = 0, visible = false, animationSource}: UploadScreenProps) {
     const colors = useColors();
+    const source = animationSource || require('../assets/animations/done.json');
 
     return (
         <Modal visible={visible}>
@@ -17,7 +25,7 @@ function UploadScreen({onDone, progress = 0, visible = false, animationSource = 
                         autoPlay={true}
                         loop={false}
                         onAnimationFinish={onDone}
-                        source={require(animationSource)}
+                        source={source}
                         style={styles.animation}
                     />
                 }

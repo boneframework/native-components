@@ -2,17 +2,17 @@ import React, { useState } from 'react';
 import {StyleSheet, Text, View} from "react-native";
 import { Map } from 'pigeon-maps';
 
-function MapScreen(props) {
-    const [center, setCenter] = useState([50.879, 4.6997])
+import { MapScreenProps } from './MapScreen';
+
+function MapScreen(props: MapScreenProps) {
+    const [center, setCenter] = useState<[number, number]>([50.879, 4.6997])
     const [zoom, setZoom] = useState(11)
 
   return (
     <View style={styles.container}>
         <Map 
         defaultCenter={center}
-        defaultZoom={center}
-        defaultHeight={styles.map.height}
-        defaultWidth={styles.map.width}
+        defaultZoom={zoom}
         center={center} 
         zoom={zoom} 
         onBoundsChanged={({ center, zoom }) => { 

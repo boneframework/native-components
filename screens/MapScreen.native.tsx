@@ -2,6 +2,8 @@ import React from 'react';
 import { AppleMaps, GoogleMaps } from 'expo-maps';
 import {Platform, StyleSheet, Text, View} from "react-native";
 
+import { MapScreenProps } from "./MapScreen";
+
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -12,16 +14,17 @@ const styles = StyleSheet.create({
     },
 });
 
-function MapScreen(props) {
+function MapScreen(props: MapScreenProps) {
 
-    const children = props.children;
+    // expo-maps views don't render React children (the web map does).
+    const {children, ...mapProps} = props;
 
     if (Platform.OS === 'ios') {
-        return <View style={styles.container}><AppleMaps.View style={styles.map} {...props} >{children}</AppleMaps.View></View>;
+        return <View style={styles.container}><AppleMaps.View style={styles.map} {...mapProps} /></View>;
     } 
     
     if (Platform.OS === 'android') {
-        return <View style={styles.container}><GoogleMaps.View style={styles.map} {...props} >{children}</GoogleMaps.View></View>;
+        return <View style={styles.container}><GoogleMaps.View style={styles.map} {...mapProps} /></View>;
     }
 }
 

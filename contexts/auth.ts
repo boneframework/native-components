@@ -7,7 +7,19 @@ export interface AuthToken {
     tokenType?: string;
 }
 
+export interface Country {
+    iso: string;
+    [key: string]: unknown;
+}
+
 export interface Person {
+    firstname?: string;
+    middlename?: string;
+    lastname?: string;
+    aka?: string;
+    dob?: string;
+    birthplace?: string;
+    country?: Country | null;
     image?: string | null;
     backgroundImage?: string | null;
     [key: string]: unknown;
@@ -15,6 +27,7 @@ export interface Person {
 
 export interface User {
     authToken?: AuthToken;
+    email?: string;
     person?: Person;
     [key: string]: unknown;
 }
