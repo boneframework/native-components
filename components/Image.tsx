@@ -1,30 +1,35 @@
-import {StyleSheet, View} from "react-native";
-import {Image as ExpoImage} from "expo-image";
+import {Image as ExpoImage, ImageErrorEventData, ImageProps as ExpoImageProps} from "expo-image";
 
 import useAuth from "../hooks/useAuth";
 import useColors from "@boneframework/native-components/hooks/useColors";
-import settings from "../../../../config/settings";
-import useSettings from "@boneframework/native-components/hooks/useSettings";
 import { useContext } from "react";
 import ApiContext from "@boneframework/native-components/contexts/api";
 
-function Image({style, uri, onPress, handleError = error => console.error, source, ...rest}) {
+interface ImageProps extends Omit<ExpoImageProps, 'onError'> {
+    uri?: string;
+    // Not used.
+    onPress?: () => void;
+    handleError?: (error: ImageErrorEventData) => void;
+}
+
+function Image({style, uri, onPress, handleError = error => console.error, source, ...rest}: ImageProps) {
     const {user} = useAuth();
     const colors = useColors();
     const settings = useContext(ApiContext);
 
-    const tryAgain = async error => {
+    const tryAgain = async (error: ImageErrorEventData) => {
         handleError(error);
         setTimeout(() => {}, 1000);
     };
-    let imageSource;
+    const accessToken = user?.authToken?.accessToken;
+    let imageSource: ExpoImageProps['source'];
     let protectedUri = false;
 
-    if (typeof source === 'object' && 'uri' in source !== null && (typeof source.uri === 'string' || source.uri instanceof String)) {
+    if (typeof source === 'object' && source !== null && 'uri' in source && typeof source.uri === 'string') {
         imageSource = source;
 
         if (source.uri.startsWith(settings.baseURL)) {
-            imageSource = { headers: {Authorization: 'Bearer ' + user.authToken.accessToken }, uri: source.uri};
+            imageSource = { headers: {Authorization: 'Bearer ' + accessToken }, uri: source.uri};
             protectedUri = true;
         }
     }
@@ -32,14 +37,15 @@ function Image({style, uri, onPress, handleError = error => console.error, sourc
         imageSource = {uri: uri}
 
         if (uri.startsWith(settings.baseURL)) {
-            imageSource = { headers: {Authorization: 'Bearer ' + user.authToken.accessToken }, uri: uri};
+            imageSource = { headers: {Authorization: 'Bearer ' + accessToken }, uri: uri};
             protectedUri = true;
         }
     } else if (source) {
         imageSource = source;
     }
 
-    if ((null !== user?.authToken?.accessToken && protectedUri == true) || protectedUri == false) {
+    // A protected image needs the user's token: without one, render nothing.
+    if ((accessToken != null && protectedUri == true) || protectedUri == false) {
         return (
             <ExpoImage
                 source={imageSource}

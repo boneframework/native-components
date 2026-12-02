@@ -14,6 +14,9 @@ type ThemeColors = {
     bgGradient: string[];
 };
 
+// A colour's name, for props like Button's color (bgGradient is a list).
+type ColorName = Exclude<keyof ThemeColors, 'bgGradient'>;
+
 type ThemeColorsProp = {
     colors: ThemeColors
 };
@@ -38,5 +41,5 @@ const ThemeContext: Context<ThemeColors> = createContext<ThemeColors>(defaultThe
 
 export default ThemeContext;
 export { defaultTheme };
-export type { ThemeColors, ThemeColorsProp };
+export type { ColorName, ThemeColors, ThemeColorsProp };
 

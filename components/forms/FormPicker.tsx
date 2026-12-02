@@ -1,13 +1,17 @@
 import React from 'react';
 import {View} from "react-native";
 
-import Picker from '../Picker'
-import PickerItemComponent from '../PickerItemComponent'
+import Picker, { PickerProps } from '../Picker'
+import { PickerOption } from '../PickerItem'
 import ErrorMessage from "./ErrorMessage";
-import {useFormikContext} from "formik";
+import {FormikValues, useFormikContext} from "formik";
 
-function FormPicker({items, name, PickerItemComponent, placeholder, width, numColumns, ...otherProps}) {
-    const {setFieldValue, touched, values, errors} = useFormikContext();
+interface FormPickerProps<T extends PickerOption> extends Omit<PickerProps<T>, 'onSelectItem' | 'selectedItem'> {
+    name: string;
+}
+
+function FormPicker<T extends PickerOption>({items, name, PickerItemComponent, placeholder, width, numColumns, ...otherProps}: FormPickerProps<T>) {
+    const {setFieldValue, touched, values, errors} = useFormikContext<FormikValues>();
 
     return (
         <View>

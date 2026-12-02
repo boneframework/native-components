@@ -1,10 +1,16 @@
 import React from 'react';
-import {StyleSheet, TextInput as NativeTextInput, View} from "react-native";
+import {DimensionValue, StyleSheet, TextInput as NativeTextInput, TextInputProps as NativeTextInputProps, View} from "react-native";
 import {MaterialCommunityIcons} from "@expo/vector-icons";
 
 import useStyle from "../hooks/useStyle";
+import { IconName } from "./Icon";
 
-function TextInput({ icon, width = '100%', ...otherProps }) {
+export interface TextInputProps extends NativeTextInputProps {
+    icon?: IconName;
+    width?: DimensionValue;
+}
+
+function TextInput({ icon, width = '100%', ...otherProps }: TextInputProps) {
     const defaultStyles = useStyle();
 
     const styles = StyleSheet.create({
@@ -17,7 +23,7 @@ function TextInput({ icon, width = '100%', ...otherProps }) {
         },
         input: {
             flex: 1,
-            color: defaultStyles.formInput.color,
+            color: defaultStyles.formInput.text,
         },
         icon: {
             marginRight: 10

@@ -1,11 +1,19 @@
 import React from 'react';
-import {View, StyleSheet, Platform, TouchableOpacity, TouchableHighlight} from "react-native";
+import {View, StyleSheet, Platform, TouchableOpacity, TouchableHighlight, GestureResponderEvent} from "react-native";
 
 import Text from '../components/Text'
 import useStyle from '@boneframework/native-components/hooks/useStyle';
 import useColors from '@boneframework/native-components/hooks/useColors';
+import { ColorName } from '../contexts/theme';
 
-function Button({title, onPress, color, textColor}) {
+export interface ButtonProps {
+    title: string;
+    onPress?: (event: GestureResponderEvent) => void;
+    color?: ColorName;
+    textColor?: ColorName;
+}
+
+function Button({title, onPress, color, textColor}: ButtonProps) {
     const defaultStyles = useStyle();
     const colors = useColors();
 

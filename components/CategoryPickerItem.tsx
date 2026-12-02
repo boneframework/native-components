@@ -1,11 +1,23 @@
 import React from 'react';
-import {View, StyleSheet, TouchableOpacity} from "react-native";
+import {View, StyleSheet, TouchableOpacity, GestureResponderEvent} from "react-native";
 
 import Text from '../components/Text'
-import Icon from '../components/Icon'
+import Icon, { IconName } from '../components/Icon'
+import { PickerOption } from './PickerItem'
 import useStyle from "../hooks/useStyle";
 
-function CategoryPickerItem({item, onPress}) {
+export interface Category extends PickerOption {
+    backgroundColor?: string;
+    icon: IconName;
+}
+
+interface CategoryPickerItemProps {
+    item: Category;
+    onPress?: (event: GestureResponderEvent) => void;
+    label?: string;
+}
+
+function CategoryPickerItem({item, onPress}: CategoryPickerItemProps) {
     const style = useStyle();
 
     const styles = StyleSheet.create({

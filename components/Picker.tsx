@@ -1,15 +1,26 @@
 import React, {useState} from 'react';
-import {FlatList, Modal, StyleSheet, TextInput, TouchableWithoutFeedback, View} from "react-native";
+import {DimensionValue, FlatList, Modal, StyleSheet, TextInput, TouchableWithoutFeedback, View} from "react-native";
 import {MaterialCommunityIcons} from "@expo/vector-icons";
 
 import Button from './Button'
 import Text from './Text'
-import PickerItem from './PickerItem'
-import PickerItemComponent from './PickerItemComponent'
+import PickerItem, { PickerItemProps, PickerOption } from './PickerItem'
+import { IconName } from './Icon'
 import Screen from './Screen'
 import useStyle from "../hooks/useStyle";
 
-function Picker({
+export interface PickerProps<T extends PickerOption> {
+    icon?: IconName;
+    items: T[];
+    onSelectItem: (item: T) => void;
+    PickerItemComponent?: React.ComponentType<PickerItemProps<T>>;
+    placeholder?: string;
+    selectedItem?: T | null;
+    width?: DimensionValue;
+    numColumns?: number;
+}
+
+function Picker<T extends PickerOption>({
    icon,
    items,
    onSelectItem,
@@ -18,7 +29,7 @@ function Picker({
    selectedItem,
    width = '100%',
    numColumns = 1
-}) {
+}: PickerProps<T>) {
     const [modalVisible, setModalVisible] = useState(false);
     const defaultStyles = useStyle();
 
@@ -66,7 +77,7 @@ function Picker({
                     <Button title="Close" onPress={() => setModalVisible(false)}/>
                     <FlatList
                         data={items}
-                        keyExtractor={item => item.value}
+                        keyExtractor={item => String(item.value)}
                         numColumns={numColumns}
                         renderItem={({item}) =>
                             <PickerItemComponent

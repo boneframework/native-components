@@ -1,7 +1,9 @@
 import React from 'react';
 import {StyleSheet, View} from "react-native";
 
-function PickerItemComponent({item, onPress}) {
+import { PickerItemProps } from "./PickerItem";
+
+function PickerItemComponent({item, onPress}: PickerItemProps) {
     return <View style={styles.container}></View>;
 }
 

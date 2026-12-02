@@ -1,12 +1,20 @@
 import React from 'react';
-import {StyleSheet, TouchableWithoutFeedback, View} from "react-native";
+import {GestureResponderEvent, StyleSheet, TouchableWithoutFeedback, View} from "react-native";
 import Image from './Image';
 
 import Text from './Text'
-import colors from '../../../../config/colors'
 import useStyle from "../hooks/useStyle";
 
-function Card({title, subtitle, imageUrl, onPress, thumbnailUrl}) {
+interface CardProps {
+    title: string;
+    subtitle?: string;
+    imageUrl: string;
+    onPress?: (event: GestureResponderEvent) => void;
+    // Not used: expo-image has no preview prop, so it was never shown.
+    thumbnailUrl?: string;
+}
+
+function Card({title, subtitle, imageUrl, onPress}: CardProps) {
     const style = useStyle();
     const styles = StyleSheet.create({
         card: {
@@ -36,8 +44,6 @@ function Card({title, subtitle, imageUrl, onPress, thumbnailUrl}) {
                 <Image
                     style={styles.image}
                     uri={imageUrl}
-                    preview={{uri: thumbnailUrl}}
-                    tint={'light'}
                 />
                 <View style={styles.detailsContainer}>
                     <Text style={styles.title} numberOfLines={1}>

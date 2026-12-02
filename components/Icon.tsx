@@ -2,7 +2,17 @@ import React from 'react';
 import {View, StyleSheet} from "react-native";
 import {MaterialCommunityIcons} from "@expo/vector-icons";
 
-function Icon({name, size = 40, backgroundColor, borderRadius , iconColor = 'white'}) {
+export type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+
+interface IconProps {
+    name: IconName;
+    size?: number;
+    backgroundColor?: string;
+    borderRadius?: number;
+    iconColor?: string;
+}
+
+function Icon({name, size = 40, backgroundColor, borderRadius , iconColor = 'white'}: IconProps) {
     borderRadius = borderRadius ? borderRadius : size /2;
 
     const styles = StyleSheet.create({

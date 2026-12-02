@@ -7,7 +7,16 @@ import usePhotos from '../hooks/usePhotos';
 import useStyle from "../hooks/useStyle";
 import useColors from '@boneframework/native-components/hooks/useColors';
 
-function ImageInput({imageUri, onChangeImage, onCancel = () => {}, mode = 'both'}) {
+type PickerType = 'camera' | 'photos';
+
+interface ImageInputProps {
+    imageUri?: string | null;
+    onChangeImage: (uri: string | null) => void;
+    onCancel?: () => void;
+    mode?: PickerType | 'both';
+}
+
+function ImageInput({imageUri, onChangeImage, onCancel = () => {}, mode = 'both'}: ImageInputProps) {
 
     const camera = useCamera();
     const photos = usePhotos();
@@ -18,7 +27,6 @@ function ImageInput({imageUri, onChangeImage, onCancel = () => {}, mode = 'both'
         container: {
             alignItems: 'center',
             backgroundColor: style.formInput.backgroundColor,
-            color: style.formInput.color,
             borderRadius: 15,
             justifyContent: 'center',
             height: 100,
@@ -44,7 +52,7 @@ function ImageInput({imageUri, onChangeImage, onCancel = () => {}, mode = 'both'
                 default:
                     Alert.alert(
                         'Please choose',
-                        null,
+                        undefined,
                         [
                             { text: 'Photos', onPress: () => selectImage('photos') },
                             { text: 'Camera', onPress: () => selectImage('camera') },
@@ -61,7 +69,7 @@ function ImageInput({imageUri, onChangeImage, onCancel = () => {}, mode = 'both'
         }
     };
 
-    const selectImage = async (pickerType) => {
+    const selectImage = async (pickerType: PickerType) => {
         try {
             if (pickerType === 'camera') {
                 const result = await camera.takePhoto({
