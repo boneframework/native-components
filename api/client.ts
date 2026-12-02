@@ -1,4 +1,4 @@
-import {ApisauceInstance, create} from 'apisauce';
+import {ApiOkResponse, ApiResponse, ApisauceInstance, create} from 'apisauce';
 
 import cache from '../utilities/cache';
 
@@ -8,10 +8,12 @@ const apiClient: ApisauceInstance  = create({
     baseURL: process.env.EXPO_PUBLIC_API_URL
 });
 
+type RequestConfig = Parameters<ApisauceInstance['get']>[2];
+
 const get = apiClient.get;
 
-apiClient.get = async (url, params, axiosConfig) => {
-    const response = await get(url, params, axiosConfig);
+apiClient.get = async <T, U = T>(url: string, params?: {}, axiosConfig?: RequestConfig): Promise<ApiResponse<T, U>> => {
+    const response = await get<T, U>(url, params, axiosConfig);
 
     if (response.ok) {
         // @todo re-enable caching later
@@ -24,7 +26,8 @@ apiClient.get = async (url, params, axiosConfig) => {
 
     const data = await cache.get(url);
 
-    return data ? {ok: true, data: data} : response;
+    // A cached copy stands in for a failed request: only ok and data are set.
+    return data ? {ok: true, data: data} as ApiOkResponse<T> : response;
 }
 
 export default apiClient;

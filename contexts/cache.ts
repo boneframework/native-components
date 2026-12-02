@@ -1,10 +1,9 @@
 import { createContext } from "react";
 
-interface CacheContextProps {
+export interface CacheContextProps {
     blacklist: string[];
     cacheExpiryMinutes: number;
-};
-
+}
 
 const CacheContext = createContext<CacheContextProps>({
     blacklist: [],

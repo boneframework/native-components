@@ -5,15 +5,15 @@ import { bool } from "yup";
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 const clientId = process.env.EXPO_PUBLIC_API_CLIENT_ID;
 
-interface SettingsContextProps {
+export interface SettingsContextProps {
     apiUrl: string,
-    authCallbackURL: 'oauth2/callback',
+    authCallbackURL: string,
     clientId: string,
     discovery: {
         authEndpoint: string,
         tokenEndpoint: string,
     },
-    scheme: 'bone',
+    scheme: string,
     xDebugHeader: boolean,
 };
 

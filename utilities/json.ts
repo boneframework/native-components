@@ -1,4 +1,4 @@
-const hasJsonStructure = (str) =>  {
+const hasJsonStructure = (str: unknown) =>  {
     if (typeof str !== 'string') return false;
     try {
         const result = JSON.parse(str);

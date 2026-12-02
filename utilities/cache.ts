@@ -6,9 +6,14 @@ import logger from './logger';
 const prefix = 'cache';
 const expiryInMinutes = 5;
 
-const store = async (key, value) => {
+interface CacheItem {
+    value: unknown;
+    timeatamp: number;
+}
+
+const store = async (key: string, value: unknown) => {
     try {
-        const item = {
+        const item: CacheItem = {
             value: value,
             timeatamp: Date.now()
         };
@@ -18,10 +23,10 @@ const store = async (key, value) => {
     }
 }
 
-const get = async (key) => {
+const get = async (key: string): Promise<unknown> => {
     try {
         const value = await AsyncStorage.getItem(prefix + key);
-        const item  = JSON.parse(value);
+        const item: CacheItem | null = JSON.parse(value ?? 'null');
 
         if (!item) {
             return null;
@@ -40,7 +45,7 @@ const get = async (key) => {
     }
 };
 
-const isExpired = (item) => {
+const isExpired = (item: CacheItem) => {
     const now = dayjs();
     const storedTime = dayjs(item.timeatamp);
 

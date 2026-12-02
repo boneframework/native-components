@@ -1,9 +1,8 @@
 import { createContext } from "react";
 
-interface ApiContextProps {
-   baseURL: string;
-};
-
+export interface ApiContextProps {
+    baseURL: string;
+}
 
 const ApiContext = createContext<ApiContextProps>({
     baseURL: ""

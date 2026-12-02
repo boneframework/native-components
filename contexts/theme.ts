@@ -34,8 +34,9 @@ const defaultTheme: ThemeColorsProp = {
     }
 };
 
-const ThemeContext: Context<ThemeColors> = createContext<ThemeColors>(defaultTheme);
+const ThemeContext: Context<ThemeColors> = createContext<ThemeColors>(defaultTheme.colors);
 
 export default ThemeContext;
-export { defaultTheme, ThemeColors, ThemeColorsProp };
+export { defaultTheme };
+export type { ThemeColors, ThemeColorsProp };
 

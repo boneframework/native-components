@@ -15,7 +15,7 @@ const usePhotos = () => {
         }
     }
 
-    const selectImage = async (options) => {
+    const selectImage = async (options: ImagePicker.ImagePickerOptions = {}) => {
         options = {mediaTypes: ImagePicker.MediaTypeOptions.Images, ...options };
 
         return await ImagePicker.launchImageLibraryAsync(options);

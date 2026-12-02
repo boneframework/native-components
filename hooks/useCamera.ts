@@ -16,7 +16,7 @@ const useCamera = () => {
         }
     }
 
-    const takePhoto = async (options) => {
+    const takePhoto = async (options: ImagePicker.ImagePickerOptions = {}) => {
         options = {mediaTypes: ImagePicker.MediaTypeOptions.Images, ...options };
 
         return await ImagePicker.launchCameraAsync(options);
