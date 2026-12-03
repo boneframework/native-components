@@ -1,8 +1,17 @@
 import React from 'react';
-import { ImageBackground } from "expo-image";
-import { LinearGradient } from 'expo-linear-gradient';
+import { ImageBackground, ImageBackgroundProps } from "expo-image";
+import { LinearGradient, LinearGradientProps } from 'expo-linear-gradient';
+import { StyleProp, ViewStyle } from 'react-native';
 
-function Background({children, imageSource =  null, gradientColors  = null, blurRadius= 10, ...rest}) {
+interface BackgroundProps {
+    children?: React.ReactNode;
+    imageSource?: ImageBackgroundProps['source'] | null;
+    gradientColors?: readonly string[] | null;
+    blurRadius?: number;
+    style?: StyleProp<ViewStyle>;
+}
+
+function Background({children, imageSource =  null, gradientColors  = null, blurRadius= 10, ...rest}: BackgroundProps) {
     if (imageSource === null && gradientColors === null) {
         return;
     }
@@ -13,7 +22,12 @@ function Background({children, imageSource =  null, gradientColors  = null, blur
         </ImageBackground>
     }
 
-    return <LinearGradient colors={gradientColors} {...rest}>
+    if (gradientColors === null) {
+        return;
+    }
+
+    // LinearGradient's type wants at least two colours.
+    return <LinearGradient colors={gradientColors as LinearGradientProps['colors']} {...rest}>
         { children }
     </LinearGradient>
 }

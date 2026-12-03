@@ -1,13 +1,21 @@
 import React from 'react';
 import {StyleSheet, View} from "react-native";
 import ToggleSwitch from "toggle-switch-react-native";
-import Image from "./Image";
-import {MaterialCommunityIcons} from "@expo/vector-icons";
 
 import Text from '../components/Text'
 import useStyle from "../hooks/useStyle";
 
-function ListItemFlipswitch({title, subtitle, IconComponent, isOn, onColor, offColor, onToggle = () => {}}) {
+interface ListItemFlipswitchProps {
+    title: string;
+    subtitle?: string;
+    IconComponent?: React.ReactNode;
+    isOn: boolean;
+    onColor?: string;
+    offColor?: string;
+    onToggle?: (isOn: boolean) => void;
+}
+
+function ListItemFlipswitch({title, subtitle, IconComponent, isOn, onColor, offColor, onToggle = () => {}}: ListItemFlipswitchProps) {
     const style = useStyle();
     const styles = StyleSheet.create({
         container: {

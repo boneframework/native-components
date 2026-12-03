@@ -1,14 +1,18 @@
-import RNDateTimePicker from '@react-native-community/datetimepicker';
+import { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import React from 'react';
 import {StyleSheet} from "react-native";
-import {Field, useFormikContext} from "formik";
+import {Field, FormikValues, useFormikContext} from "formik";
 
 import DateTimePicker from "../DateTimePicker";
 import useStyle from "../../hooks/useStyle";
 
-function FormDateTimePicker ({...props}) {
+interface FormDateTimePickerProps {
+    name: string;
+}
 
-    const { values, setFieldValue } = useFormikContext();
+function FormDateTimePicker ({...props}: FormDateTimePickerProps) {
+
+    const { values, setFieldValue } = useFormikContext<FormikValues>();
     const style = useStyle();
 
     const styles = StyleSheet.create({
@@ -24,8 +28,11 @@ function FormDateTimePicker ({...props}) {
         }
     });
 
-    return <Field style={styles.picker} component={DateTimePicker}  value={values[props.name]} {...props}  onChange={(event, value) => {
-        setFieldValue(props.name, new Date(value));
+    return <Field style={styles.picker} component={DateTimePicker}  value={values[props.name]} {...props}  onChange={(event: DateTimePickerEvent, value?: Date) => {
+        // Dismissing the Android dialog gives no date: keep the old value.
+        if (value) {
+            setFieldValue(props.name, new Date(value));
+        }
     }} />
 }
 

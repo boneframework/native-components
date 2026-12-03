@@ -1,10 +1,10 @@
 import React from 'react';
 import {StyleSheet, View} from "react-native";
-import {useNetInfo} from "@react-native-community/netinfo";
+import {NetInfoStateType, useNetInfo} from "@react-native-community/netinfo";
 import Text from "./Text";
 import useColors from '@boneframework/native-components/hooks/useColors';
 
-function OfflineNotice(props) {
+function OfflineNotice() {
     const netInfo = useNetInfo();
     const colors = useColors();
 
@@ -22,7 +22,7 @@ function OfflineNotice(props) {
         }
     })
 
-    if (netInfo.type !== 'unkown' && netInfo.isInternetReachable === false) {
+    if (netInfo.type !== NetInfoStateType.unknown && netInfo.isInternetReachable === false) {
         return(
             <View style={styles.container}>
                 <Text style={styles.text}>No Internet connection</Text>

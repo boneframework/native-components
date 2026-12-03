@@ -1,5 +1,6 @@
 import {StyleSheet, View} from "react-native";
 import React from "react";
+import { ImageBackgroundProps } from "expo-image";
 
 import Animation from "../components/Animation";
 import Background from "../components/Background";
@@ -7,7 +8,11 @@ import Text from '../components/Text';
 import useColors from "@boneframework/native-components/hooks/useColors";
 
 
-function CheckEmailScreen({backgroundSource = null}) {
+interface CheckEmailScreenProps {
+    backgroundSource?: ImageBackgroundProps['source'] | null;
+}
+
+function CheckEmailScreen({backgroundSource = null}: CheckEmailScreenProps) {
 
     const colors = useColors();
 

@@ -1,10 +1,34 @@
 import React from 'react';
-import {StyleSheet, TouchableOpacity, View} from "react-native";
+import {GestureResponderEvent, StyleSheet, TouchableOpacity, View, ViewStyle} from "react-native";
 import {MaterialCommunityIcons} from "@expo/vector-icons";
 
-import colors from '../../../../config/colors'
+import useColors from "../hooks/useColors";
+import { IconName } from "./Icon";
 
-function RoundIconButton({ icon, onPress = () => {}, style }) {
+interface RoundIconButtonProps {
+    icon: IconName;
+    onPress?: (event: GestureResponderEvent) => void;
+    style?: ViewStyle;
+}
+
+function RoundIconButton({ icon, onPress = () => {}, style }: RoundIconButtonProps) {
+    const colors = useColors();
+    const styles = StyleSheet.create({
+        container: {
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: colors.primary,
+            borderColor: colors.white,
+            borderWidth: 5,
+            borderRadius: 40,
+            height: 80,
+            width: 80,
+            bottom: 25
+        },
+        icon: {
+            color: colors.white
+        }
+    })
     const combinedStyle =  { ...styles.container, ...style };
 
     return (
@@ -15,22 +39,5 @@ function RoundIconButton({ icon, onPress = () => {}, style }) {
         </TouchableOpacity>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: colors.primary,
-        borderColor: colors.white,
-        borderWidth: 5,
-        borderRadius: 40,
-        height: 80,
-        width: 80,
-        bottom: 25
-    },
-    icon: {
-        color: colors.white
-    }
-})
 
 export default RoundIconButton;

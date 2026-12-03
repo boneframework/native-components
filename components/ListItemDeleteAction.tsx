@@ -1,9 +1,13 @@
 import React from 'react';
-import {StyleSheet, TouchableWithoutFeedback, View} from "react-native";
+import {GestureResponderEvent, StyleSheet, TouchableWithoutFeedback, View} from "react-native";
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import useColors from '@boneframework/native-components/hooks/useColors';
 
-function ListItemDeleteAction({onPress}) {
+interface ListItemDeleteActionProps {
+    onPress?: (event: GestureResponderEvent) => void;
+}
+
+function ListItemDeleteAction({onPress}: ListItemDeleteActionProps) {
     const colors = useColors();
     const styles = StyleSheet.create({
         deleteBox: {

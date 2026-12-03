@@ -1,6 +1,7 @@
 import React from 'react';
-import {StyleSheet, TouchableHighlight, View} from "react-native";
-import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import {GestureResponderEvent, StyleSheet, TextStyle, TouchableHighlight, View} from "react-native";
+import Swipeable, { SwipeableProps } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { ImageProps } from "expo-image";
 
 import Image from '../components/Image'
 import Text from '../components/Text'
@@ -8,7 +9,19 @@ import {MaterialCommunityIcons} from "@expo/vector-icons";
 import useStyle from "../hooks/useStyle";
 import useColors from "../hooks/useColors";
 
-function ListItemSwipable({title, subtitle, image, IconComponent, onPress, renderRightActions, displayCheverons, titleStyle, subtitleStyle}) {
+interface ListItemSwipableProps {
+    title?: string;
+    subtitle?: string | null;
+    image?: ImageProps['source'];
+    IconComponent?: React.ReactNode;
+    onPress?: (event: GestureResponderEvent) => void;
+    renderRightActions?: SwipeableProps['renderRightActions'];
+    displayCheverons?: boolean;
+    titleStyle?: TextStyle;
+    subtitleStyle?: TextStyle;
+}
+
+function ListItemSwipable({title, subtitle, image, IconComponent, onPress, renderRightActions, displayCheverons, titleStyle, subtitleStyle}: ListItemSwipableProps) {
     const colors = useColors();
     const style = useStyle();
 

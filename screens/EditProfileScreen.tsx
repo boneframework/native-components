@@ -21,6 +21,7 @@ import useCamera from "../hooks/useCamera";
 import usePhotos from "../hooks/usePhotos";
 import useStyle from "../hooks/useStyle";
 import useColors from '@boneframework/native-components/hooks/useColors';
+import { Person } from '../contexts/auth';
 
 const validationSchema = Yup.object().shape({
     firstname: Yup.string().required().min(2).max(60).label('First name'),
@@ -32,11 +33,24 @@ const validationSchema = Yup.object().shape({
     country: Yup.string().required().min(2).max(3).label('Country')
 });
 
-function EditProfileScreen(props) {
+type ProfileValues = {
+    firstname?: string;
+    middlename?: string;
+    lastname?: string;
+    aka?: string;
+    dob: Date;
+    birthplace?: string;
+    image?: string | null;
+    country?: string;
+};
+
+type ImageField = 'image' | 'background-image';
+
+function EditProfileScreen() {
     const [progressVisible, setProgressVisible] = useState(false);
     const [progress, setProgress] = useState(0);
-    const [profileImage, setProfileImage] = useState(null);
-    const [profileBackground, setProfileBackground] = useState(null);
+    const [profileImage, setProfileImage] = useState<string | null>(null);
+    const [profileBackground, setProfileBackground] = useState<string | null>(null);
     const style = useStyle();
     const colors = useColors();
     const { updateUser, user} = useAuth();
@@ -47,20 +61,24 @@ function EditProfileScreen(props) {
     const userBackgroundImageApi = useApi(userApi.userBackgroundImage);
     const camera = useCamera();
     const photos = usePhotos();
-    const person = user.person;
+    // The screen is only reachable when logged in, so user and person are set.
+    const person: Person = user?.person ?? {};
 
     useEffect(() => {
         if(!profileImage) {
-            setProfileImage(user.person.image);
+            setProfileImage(person.image ?? null);
         }
         if(!profileImage) {
-            setProfileBackground(user.person.backgroundImage);
+            setProfileBackground(person.backgroundImage ?? null);
         }
     }, [])
 
-    const handleSubmit = values => {
+    const handleSubmit = (values: ProfileValues) => {
         updateProfileApi.request(values)
             .then(data => {
+                if (!user) {
+                    return;
+                }
                 user.person = data.data;
                 updateUser(user);
 
@@ -68,11 +86,11 @@ function EditProfileScreen(props) {
             .catch(console.error)
     };
 
-    const cameraOrPhotos = phptoOrBackground => {
+    const cameraOrPhotos = (phptoOrBackground: ImageField) => {
         const title = phptoOrBackground ===  'image' ? 'Edit Profile Photo' : 'Edit Profile Background'
         Alert.alert(
             title,
-            null,
+            undefined,
             [
                 { text: 'Photos', onPress: () => selectImage('photos', phptoOrBackground) },
                 { text: 'Camera', onPress: () => selectImage('camera', phptoOrBackground) },
@@ -81,7 +99,7 @@ function EditProfileScreen(props) {
         );
     }
 
-    const selectImage = async (pickerType, phptoOrBackground) => {
+    const selectImage = async (pickerType: 'camera' | 'photos', phptoOrBackground: ImageField) => {
         try {
             if (pickerType === 'camera') {
                 const result = await camera.takePhoto({
@@ -109,26 +127,29 @@ function EditProfileScreen(props) {
         }
     };
 
-    const handleSelection = (uri, phptoOrBackground) => {
+    const handleSelection = (uri: string, phptoOrBackground: ImageField) => {
         if (phptoOrBackground === 'background-image')  {
             uploadImage(uri, userBackgroundImageUploadApi, 'background');
             setProfileBackground(uri);
-            user.person.backgroundImage = uri;
+            person.backgroundImage = uri;
         } else {
             uploadImage(uri, userImageUploadApi, 'avatar');
             setProfileImage(uri);
-            user.person.image = uri;
+            person.image = uri;
         }
-        updateUser(user);
+        if (user) {
+            updateUser(user);
+        }
     }
 
-    const uploadImage = async (url, api, fieldName) => {
+    const uploadImage = async (url: string, api: ReturnType<typeof useApi>, fieldName: string) => {
         let formData = new FormData();
-        let filename = url.split('/').pop();
+        let filename = url.split('/').pop() ?? '';
         let match = /\.(\w+)$/.exec(filename);
         let type = match ? `image/${match[1]}` : `image`;
-        formData.append(fieldName, { uri: url, name: filename, type });
-        const response = await api.request(formData).catch(e => {
+        // React Native's FormData takes a file as {uri, name, type}; the DOM type only knows Blob.
+        formData.append(fieldName, { uri: url, name: filename, type } as unknown as Blob);
+        const response = await api.request(formData).catch((e: unknown) => {
             console.error('upload error', e);
         });
     }
@@ -163,6 +184,17 @@ function EditProfileScreen(props) {
         }
     })
 
+    const initialValues: ProfileValues = {
+        firstname: person.firstname,
+        middlename: person.middlename,
+        lastname: person.lastname,
+        aka: person.aka,
+        dob: person.dob ? new Date(person.dob) : new Date(),
+        birthplace: person.birthplace,
+        image: person.image,
+        country: person.country?.iso,
+    };
+
     return (
         <>
             <KeyboardAvoidingView
@@ -175,27 +207,18 @@ function EditProfileScreen(props) {
                 <ScrollView contentContainerStyle={styles.centred}>
                     <TouchableWithoutFeedback onPress={() => {cameraOrPhotos('background-image')}} >
                         <View style={styles.wallpaper}>
-                            <Image style={styles.wallpaper} uri={profileBackground} />
+                            <Image style={styles.wallpaper} uri={profileBackground ?? undefined} />
                         </View>
                     </TouchableWithoutFeedback>
 
                     <TouchableWithoutFeedback onPress={() => {cameraOrPhotos('image')}} >
                         <View style={styles.imageContainer}>
-                            <Image style={styles.image} uri={profileImage} />
+                            <Image style={styles.image} uri={profileImage ?? undefined} />
                         </View>
                     </TouchableWithoutFeedback>
 
                     <Form
-                        initialValues={{
-                            firstname: person.firstname,
-                            middlename: person.middlename,
-                            lastname: person.lastname,
-                            aka: person.aka,
-                            dob: person.dob ? new Date(person.dob) : new Date(),
-                            birthplace: person.birthplace,
-                            image: person.image,
-                            country: person.country?.iso,
-                        }}
+                        initialValues={initialValues}
                         onSubmit={handleSubmit}
                         validationSchema={validationSchema}
                     >

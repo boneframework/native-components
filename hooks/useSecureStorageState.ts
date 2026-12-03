@@ -13,7 +13,9 @@ function useAsyncState<T>(
     ) as UseStateHook<T>;
 }
 
-export async function setStorageItemAsync(key: string, value: string | null) {
+type StoredValue = string | object;
+
+export async function setStorageItemAsync(key: string, value: StoredValue | null) {
     if (typeof value === 'object') {
         value = JSON.stringify(value);
     }
@@ -37,11 +39,12 @@ export async function setStorageItemAsync(key: string, value: string | null) {
     }
 }
 
-export function useSecureStorageState(key: string): UseStateHook<string> {
+// Values that were stored as JSON come back parsed, so T can be an object type.
+export function useSecureStorageState<T extends StoredValue = string>(key: string): UseStateHook<T> {
     // Public
-    const [state, setState] = useAsyncState<string|object>();
+    const [state, setState] = useAsyncState<T>();
 
-    const isJson = value => {
+    const isJson = (value: string) => {
         try {
             const result = JSON.parse(value);
             const type = Object.prototype.toString.call(result);
@@ -52,36 +55,30 @@ export function useSecureStorageState(key: string): UseStateHook<string> {
         }
     }
 
+    const parse = (value: string | null): T | null => {
+        return (value !== null && isJson(value) ? JSON.parse(value) : value) as T | null;
+    }
+
     // Get
     React.useEffect(() => {
         if (Platform.OS === 'web') {
             try {
                 if (typeof localStorage !== 'undefined') {
-                    let value = localStorage.getItem(key);
-
-                    if (isJson(value)) {
-                        value = JSON.parse(value);
-                    }
-
-                    setState(value);
+                    setState(parse(localStorage.getItem(key)));
                 }
             } catch (e) {
                 console.error('Local storage is unavailable:', e);
             }
         } else {
             SecureStore.getItemAsync(key).then(value => {
-                if (isJson(value)) {
-                    value = JSON.parse(value);
-                }
-
-                setState(false, value);
+                setState(parse(value));
             });
         }
     }, [key]);
 
     // Set
     const setValue = React.useCallback(
-        (value: string | null) => {
+        (value: T | null) => {
             setState(value);
             setStorageItemAsync(key, value);
         },

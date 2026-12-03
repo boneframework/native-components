@@ -1,17 +1,18 @@
 import React, {useRef} from 'react';
-import Lottie  from 'lottie-react';
+import Lottie, { LottieRefCurrentProps } from 'lottie-react';
 
-function Animation({source, style  = {}, onAnimationFinish = () => {}, autoPlay = true, loop = true, speed = 1.5}) {
+import { AnimationProps } from './Animation';
 
-    const lottieRef = useRef(null);
+function Animation({source, style  = {}, onAnimationFinish = () => {}, autoPlay = true, loop = true, speed = 1.5}: AnimationProps) {
+
+    const lottieRef = useRef<LottieRefCurrentProps>(null);
 
     return(
         <Lottie
             animationData={source}
             autoPlay={autoPlay}
             loop={loop}
-            style={style}
-            speed={speed}
+            style={style as React.CSSProperties}
             onComplete={onAnimationFinish}
             lottieRef={lottieRef}
             onDOMLoaded={() => lottieRef.current?.setSpeed(speed)}

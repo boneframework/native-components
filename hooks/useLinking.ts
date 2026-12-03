@@ -2,10 +2,11 @@ import * as Linking from "expo-linking";
 import {useEffect} from "react";
 import {router} from 'expo-router';
 
-import routes from '../../../../config/routes';
+import useRoutes from './useRoutes';
 
-export default useLinking = () => {
+const useLinking = () => {
     const url = Linking.useURL();
+    const routes = useRoutes();
 
     useEffect(() => {
         if (url) {
@@ -13,7 +14,7 @@ export default useLinking = () => {
             if (parts.path !== null && parts.path !== '') {
                 switch (parts.path) {
                     case routes.USER_ACTIVATION:
-                        router.navigate({pathname: routes.USER_ACTIVATION, params: parts.queryParams});
+                        router.navigate({pathname: routes.USER_ACTIVATION, params: parts.queryParams ?? undefined});
                         break;
                 }
             }
@@ -22,3 +23,5 @@ export default useLinking = () => {
 
     return url;
 };
+
+export default useLinking;

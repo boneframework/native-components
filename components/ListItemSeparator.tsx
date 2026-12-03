@@ -1,7 +1,6 @@
 import React from 'react';
 import {StyleSheet, View} from "react-native";
 
-import colors from '../../../../config/colors'
 import useStyle from "../hooks/useStyle";
 
 function ListItemSeparator() {

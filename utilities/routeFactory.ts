@@ -1,6 +1,6 @@
-import {Href, RouteParamInput} from "expo-router";
+import {Href, UnknownInputParams} from "expo-router";
 
-const url = (href: any, params: RouteParamInput<any>): Href => {
+const url = (href: string, params: UnknownInputParams): Href => {
     return { pathname: href, params: params}
 };
 

@@ -1,23 +1,25 @@
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import { AuthToken, User } from "../contexts/auth";
+
 const userKey = 'user';
 const tokenKey = 'authToken';
 
-const getUser = async () => {
-    return await fetch(userKey);
+const getUser = async (): Promise<User | null | undefined> => {
+    return await fetch(userKey) as User | null | undefined;
 };
 
-const storeUser = user => {
+const storeUser = (user: User) => {
     store(userKey, user, 'error storing the user');
 };
 
-const storeAuthToken = async token => {
+const storeAuthToken = async (token: AuthToken) => {
     await storeSecure(tokenKey, token, 'error storing the auth token');
 };
 
-const getAuthToken = async (): Promise<any> => {
-    return await fetchSecure(tokenKey);
+const getAuthToken = async (): Promise<AuthToken | null | undefined> => {
+    return await fetchSecure(tokenKey) as AuthToken | null | undefined;
 };
 
 const removeAuthToken: () => void = (): void => {
@@ -36,7 +38,7 @@ const removeSecure : (key: string) => Promise<void> = async (key: string): Promi
     }
 }
 
-const storeSecure = async (key: string, value, errorMessage = 'error storing value') => {
+const storeSecure = async (key: string, value: unknown, errorMessage = 'error storing value') => {
     try {
         await SecureStore.setItemAsync(key, JSON.stringify(value));
     } catch (error) {
@@ -44,15 +46,15 @@ const storeSecure = async (key: string, value, errorMessage = 'error storing val
     }
 }
 
-const fetchSecure = async (key: string): Promise<any> => {
+const fetchSecure = async (key: string): Promise<unknown> => {
     try {
-        return JSON.parse(await SecureStore.getItemAsync(key));
+        return JSON.parse(await SecureStore.getItemAsync(key) ?? 'null');
     } catch (error) {
         console.error('error fetcghing storage key ' + key, error);
     }
 }
 
-const store = async (key: string, value: any, errorMessage: string = 'error storing value'): Promise<void> => {
+const store = async (key: string, value: unknown, errorMessage: string = 'error storing value'): Promise<void> => {
     try {
         await AsyncStorage.setItem(key, JSON.stringify(value));
     } catch (error) {
@@ -60,9 +62,9 @@ const store = async (key: string, value: any, errorMessage: string = 'error stor
     }
 }
 
-const fetch: (key: string) => Promise<any> = async (key: string): Promise<any> => {
+const fetch: (key: string) => Promise<unknown> = async (key: string): Promise<unknown> => {
     try {
-        return JSON.parse(await AsyncStorage.getItem(key));
+        return JSON.parse(await AsyncStorage.getItem(key) ?? 'null');
     } catch (error) {
         console.error('error fetcghing storage key ' + key, error);
     }

@@ -2,20 +2,18 @@ import React from 'react';
 import { StyleSheet, View } from "react-native";
 
 import useStyle from "@boneframework/native-components/hooks/useStyle";
-import Animation from "./Animation";
+import Animation, { AnimationProps } from "./Animation";
 
 interface ActivityIndicatorProps {
     visible?: boolean;
     type?: 'default' | 'overlay';
-    animationSource?: string | undefined;
+    animationSource?: AnimationProps['source'];
 }
 
 function ActivityIndicator({ visible = false , type ="default", animationSource}: ActivityIndicatorProps) {
     const defaultStyles = useStyle();
 
-    if (!animationSource) {
-        animationSource = require('../assets/animations/loader.json');
-    }
+    const source = animationSource || require('../assets/animations/loader.json');
 
     const styles = StyleSheet.create({
         overlay: {
@@ -45,7 +43,7 @@ function ActivityIndicator({ visible = false , type ="default", animationSource}
     return (
         <View style={style}>
             <Animation
-                source={animationSource}
+                source={source}
                 autoPlay={true}
                 loop={true}
                 style={{height: 100, width: 100, opacity: 1}}

@@ -1,13 +1,17 @@
 import React from 'react';
-import {useFormikContext} from "formik";
+import {FormikValues, useFormikContext} from "formik";
 import {StyleSheet, View} from "react-native";
 
-import TextInput from "../TextInput";
+import TextInput, { TextInputProps } from "../TextInput";
 import ErrorMessage from "./ErrorMessage";
 import useStyle from "../../hooks/useStyle";
 
-function FormField({name, width,  ...otherProps}) {
-    const {setFieldTouched, handleChange, errors, values, touched} = useFormikContext();
+interface FormFieldProps extends TextInputProps {
+    name: string;
+}
+
+function FormField({name, width,  ...otherProps}: FormFieldProps) {
+    const {setFieldTouched, handleChange, errors, values, touched} = useFormikContext<FormikValues>();
 
     return (
         <View>

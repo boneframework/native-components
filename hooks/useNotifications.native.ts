@@ -7,7 +7,7 @@ import Constants from "expo-constants";
 import expoPushTokensApi from "../api/notifications";
 import {useStorageState} from "./useStorageState";
 
-const useNotifications = (notificationReceivedListener = notification => {}) => {
+const useNotifications = (notificationReceivedListener: (notification: Notifications.Notification) => void = () => {}) => {
     const [[isPushTokenLoading, pushToken], setPushToken] = useStorageState('pushToken');
 
     useEffect(() => {

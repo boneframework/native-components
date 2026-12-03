@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from 'react';
 
 import usersApi from "@boneframework/native-components/api/users";
-import AuthContext from "@boneframework/native-components/contexts/auth";
+import AuthContext, { AuthToken, User } from "@boneframework/native-components/contexts/auth";
 import useApi from "@boneframework/native-components/hooks/useApi";
 import { useSecureStorageState } from "@boneframework/native-components/hooks/useSecureStorageState";
 import { useStorageState } from "@boneframework/native-components/hooks/useStorageState";
 import authStorage from "@boneframework/native-components/utilities/authStorage";
 
-function SessionProvider(props: object) {
+function SessionProvider(props: {children?: React.ReactNode}) {
     const profileApi = useApi(usersApi.getProfile);
-    const [[isAuthTokenLoading, authToken], setAuthToken] = useSecureStorageState('authToken');
-    const [[isUserLoading, user], setUser] = useStorageState('user');
+    const [[isAuthTokenLoading, authToken], setAuthToken] = useSecureStorageState<AuthToken>('authToken');
+    const [[isUserLoading, user], setUser] = useStorageState<User>('user');
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
@@ -21,7 +21,7 @@ function SessionProvider(props: object) {
     return (
         <AuthContext.Provider
             value={{
-                login: async (authToken: object) => {
+                login: async (authToken: AuthToken) => {
                     setIsLoading(true);
                     await authStorage.storeAuthToken(authToken).then(async () => {
                         const userProfile = await profileApi.request(authToken.accessToken);
@@ -35,7 +35,7 @@ function SessionProvider(props: object) {
                     setAuthToken(null);
                     setUser(null);
                 },
-                updateUser: async data => {
+                updateUser: async (data: User) => {
                     setUser(data)
                 },
                 user,
